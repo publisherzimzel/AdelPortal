@@ -1,0 +1,244 @@
+================================================================================
+ADELPORTAL (ADELPROJECT) — YIELD OPTIMIZATION ADOPS TOOL
+Capabilities & Outcomes Overview
+================================================================================
+Platform: Adelion Ad Exchange (dashboard.adzim.net)
+Purpose: Automate report collection, yield analysis, and AdOps recommendations
+         for SSP (supply) and DSP (demand) performance optimization.
+
+Last updated: June 2026
+
+================================================================================
+1. WHAT THIS TOOL IS
+================================================================================
+
+AdelPortal is an internal AdOps intelligence tool that:
+
+  - Logs into the Adelion dashboard via browser automation (Playwright)
+  - Pulls SSP and DSP performance reports (source of truth for all metrics)
+  - Extracts publisher/advertiser hierarchy (structure only — not for scoring)
+  - Analyzes yield, profit, bid rates, and waste across dimensions
+  - Surfaces prioritized blocking, targeting, and bidfloor recommendations
+  - Tracks data quality, audit-grade provenance, and week-over-week changes
+  - Exports CEO packs, audit packs, and CSV for stakeholders
+
+Core principle:
+  Reports are the source of truth. Hierarchy (publishers, RTB EPs, DSP endpoints)
+  is used for structure and naming — not for performance scoring.
+
+================================================================================
+2. WHAT THE TOOL CAN DO TODAY (CAPABILITIES)
+================================================================================
+
+2.1 DATA COLLECTION
+-------------------
+  - Automated login with session persistence (re-uses saved browser session)
+  - SSP report collection (By Zone / supply side):
+      * Direct API calls to Adelion stats API (primary, fastest)
+      * UI + network interception fallback when API is insufficient
+      * Dimensions: publisher, RTB EP, country, browser, OS, device, site, etc.
+  - DSP report collection (By DSP / demand side):
+      * Direct API calls with JWT auth from dashboard session
+      * Typically 200+ DSP rows per run when API path succeeds
+      * UI fallback for additional coverage
+  - Publisher hierarchy extraction (15+ publishers, RTB endpoints, DSP links)
+  - Advertiser / DSP RTB endpoint hierarchy extraction (14+ advertisers)
+  - Collection run manifests: step-by-step log of what was collected and how
+  - Network capture storage for audit and debugging
+  - Auto-refresh every 30 minutes (configurable in code)
+
+2.2 DATA TRUST & AUDIT
+---------------------
+  - Data Quality banner: score, level (good/fair/poor), audit grade (pass/warn/fail)
+  - Row-level provenance: source (network vs DOM), step, confidence score
+  - Reconciliation checks:
+      * Provenance coverage
+      * Average row confidence
+      * SSP requests populated
+      * Publisher vs site request alignment
+      * SSP vs DSP revenue alignment
+      * Duplicate key detection after merge
+  - Data Audit tab: collection run steps, reconciliation detail, export links
+  - Audit pack export (JSON): full run manifest + reconciliation + row counts
+  - Report CSV export: SSP and/or DSP rows
+
+2.3 YIELD ANALYSIS & RECOMMENDATIONS
+------------------------------------
+  - Exchange profit score, optimization score, risk score
+  - Estimated revenue lift from recommended actions
+  - Grouped recommendations:
+      * Immediate actions (urgent blocks / fixes)
+      * Quick wins
+      * Revenue opportunities
+      * Risk alerts
+  - Per-dimension analysis:
+      * Publisher site blocking lists
+      * Site blocking (zero-bid / low-bid inventory)
+      * Browser blocking
+      * Country blocking
+      * Device insights
+      * RTB EP optimization (throttle, disable, bid rate issues)
+      * DSP optimization (zero bids, low participation, negative profit)
+      * Demand partner site blocking (DSP × site)
+      * Demand targeting suggestions (with Adelion deep links)
+      * Bidfloor raise/lower recommendations
+  - Site × Demand Partner matrix: flags block/review per site + DSP combo
+  - Suggestion confidence labels: HIGH / MEDIUM / LOW on immediate actions
+  - "What this means" explanations with Adelion navigation hints
+  - Optional Claude AI summary for executive narrative (if API key configured)
+
+2.4 ACTION TRACKING
+-------------------
+  - Mark recommendations as: Open / Done / Snoozed / Applied
+  - Persists in local database across sessions
+  - Visible on dashboard Immediate Actions list
+
+2.5 COMPARISON & TRENDS
+-----------------------
+  - Week-over-week run comparison (vs previous collection run):
+      * SSP/DSP row counts, requests, revenue deltas
+  - Manual run comparison API: compare any two historical runs
+  - Profit scores stored per entity (publisher, RTB EP, DSP, site, browser, etc.)
+
+2.6 EXPORTS & REPORTING
+-----------------------
+  - CEO pack (HTML): executive summary, priority actions, key metrics
+  - CEO pack (JSON): machine-readable executive brief
+  - Audit pack (JSON): provenance, reconciliation, run manifest
+  - Reports CSV: raw SSP/DSP rows
+  - Scheduled weekly JSON reports (saved to data/weekly-reports/)
+  - Optional webhook POST on weekly report (WEBHOOK_URL env var)
+
+2.7 DASHBOARD (http://localhost:3001)
+-------------------------------------
+  Tabs:
+    - Yield Overview (scores, CEO brief, immediate actions)
+    - Publisher Optimization
+    - RTB EP Optimization
+    - Site Blocking
+    - Browser Blocking (+ Site × Partner matrix)
+    - Country Blocking
+    - Demand Targeting
+    - DSP Optimization
+    - Bidfloor Optimization
+    - Revenue Opportunities
+    - Data Audit
+  CEO / AdOps view toggle (CEO sees Overview + Audit only)
+  Collect & Analyze button
+  CEO export buttons
+  Data Trust banner when quality issues detected
+  AdOps chat copilot (ask questions about data and recommendations)
+
+2.8 API & INTEGRATIONS
+----------------------
+  REST API on port 3001 (default). Key endpoints:
+
+    GET  /health              — status, row counts, data quality, collection run
+    POST /refresh             — full collect + analyze pipeline
+    POST /collect-reports     — reports only
+    POST /analyze             — analysis on stored reports
+    GET  /analysis            — latest yield analysis result
+    GET  /reports/ssp         — SSP rows
+    GET  /reports/dsp         — DSP rows
+    GET  /publishers          — publisher hierarchy
+    GET  /advertisers         — advertiser hierarchy
+    GET  /runs                — collection run history
+    GET  /runs/compare/:a/:b  — compare two runs
+    GET  /export/audit-pack   — audit JSON
+    GET  /export/ceo-pack     — CEO HTML
+    GET  /export/reports.csv  — CSV download
+    POST /chat                — AdOps copilot
+    POST /actions/status      — update action tracking
+
+  MCP server mode (for Cursor / AI assistants):
+    npm run start:mcp
+    Tools: login, discover, get reports, analyze, top/worst performers
+
+================================================================================
+3. WHAT YOU CAN ACHIEVE WITH THIS TOOL
+================================================================================
+
+3.1 FOR ADOPS / YIELD MANAGERS
+------------------------------
+  - Replace manual report pulling with one-click "Collect & Analyze"
+  - Identify inventory sending requests but getting zero bids (block candidates)
+  - Find low bid-rate sites, browsers, countries per publisher or DSP
+  - Spot RTB endpoints wasting auction capacity (throttle or disable)
+  - Find DSPs with zero bids despite high request volume (disconnect candidates)
+  - Get demand targeting changes with direct links to Adelion filter screens
+  - Prioritize bidfloor adjustments by expected revenue impact
+  - Track which recommendations were done vs still open
+  - Export evidence (audit pack) before making platform changes
+
+3.2 FOR OPERATIONS / DATA TEAMS
+-------------------------------
+  - Verify report collection completeness (row counts, provenance, confidence)
+  - Reconcile SSP vs DSP totals before trusting recommendations
+  - Compare this week vs last week after making changes
+  - Debug collection failures via run manifest (which step failed, network vs DOM)
+  - Export raw CSV for offline analysis or BI tools
+
+3.3 FOR LEADERSHIP / CEO
+------------------------
+  - CEO view: high-level scores and audit without AdOps detail noise
+  - CEO pack export: shareable HTML summary for meetings
+  - Data quality gate: "ready for CEO review" flag when trust score is sufficient
+  - Weekly automated summary JSON (and optional webhook to Slack/Teams)
+
+3.4 FOR ENGINEERING / AI WORKFLOWS
+------------------------------------
+  - MCP integration: trigger analysis from Cursor or other AI tools
+  - REST API for scripting custom dashboards or alerts
+  - SQLite database (data/adelproject.db) for direct querying if needed
+
+================================================================================
+4. TYPICAL WORKFLOW
+================================================================================
+
+  1. Configure .env with ADELION_USERNAME, ADELION_PASSWORD, CLAUDE_API_KEY
+  2. Run: npm run build && npm run start
+  3. Open http://localhost:3001
+  4. Click "Collect & Analyze" (or wait for 30-min auto-refresh)
+  5. Check Data Trust banner — resolve warnings if audit grade is "warn"
+  6. Review Immediate Actions (note HIGH confidence items first)
+  7. Use dimension tabs for detailed blocking / targeting / bidfloor lists
+  8. Mark actions Done/Snoozed/Applied as you work through them in Adelion
+  9. Re-run after changes; use Data Audit tab for week-over-week deltas
+  10. Export CEO pack or audit pack for stakeholders
+
+================================================================================
+5. WHAT THE TOOL DOES NOT DO (YET)
+================================================================================
+
+  - Does NOT automatically apply blocks, targeting, or bidfloor changes in Adelion
+    (recommendations only — manual execution in dashboard required)
+  - Does NOT send email alerts (webhook only, weekly)
+  - Does NOT support multi-user login or dashboard authentication
+  - Does NOT offer custom date range picker in UI (defaults to Last Week)
+  - Does NOT provide long-term trend charts (only last vs previous run)
+  - Does NOT guarantee 100% audit "pass" — reconciliation may warn on grain mismatch
+
+================================================================================
+6. REQUIREMENTS
+================================================================================
+
+  - Node.js 18+
+  - Windows/Mac/Linux with Chromium (installed via Playwright)
+  - Valid Adelion dashboard credentials
+  - Anthropic Claude API key (optional but recommended for AI summary)
+  - Machine must reach dashboard.adzim.net and dash.adelion.com APIs
+
+================================================================================
+7. QUICK REFERENCE — KEY METRICS ON DASHBOARD
+================================================================================
+
+  Exchange Profit Score   — overall exchange health from report data
+  Optimization Score      — how much room for improvement exists
+  Risk Score              — exposure to waste / negative profit patterns
+  Estimated Revenue Lift  — projected gain if recommendations are applied
+  Data Quality Score      — trust in collected data (0-100)
+  Audit Grade             — pass / warn / fail for audit-grade collection
+
+================================================================================
+For questions or setup help, contact the AdelPortal maintainer on your team.
+================================================================================

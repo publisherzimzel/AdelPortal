@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@layer utilities {
+  .score-ring {
+    background: conic-gradient(
+      var(--score-color) calc(var(--score) * 3.6deg),
+      #1f2937 0
+    );
+  }
+}
